@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Smsm - عميل</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+body {
+  font-family:'Cairo',sans-serif;
+  margin:0;padding:0;
+  /* ألوان الخلفية المتحركة */
+  background: linear-gradient(45deg,
+    #f5f0e1, #654321, #a3b17a, #ffffff, #ffe6f0, #c0c0c0,
+    #ccefff, #fff700, #8b5e3c, #568203, #3b3b3b);
+  background-size: 1800% 1800%;
+  animation: gradientBG 30s ease infinite;
+  color:#000;
+  overflow-x:hidden;
+}
+@keyframes gradientBG {0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+
+#welcome {position:fixed; top:0; left:0; right:0; bottom:0; display:flex; justify-content:center; align-items:center; background:inherit; z-index:1000; animation:fadeOut 3s forwards; animation-delay:2s;}
+#welcome h2 {font-size:22px; text-align:center; color:#fff; text-shadow:0 0 15px #ccefff; animation:pulseText 2s infinite;}
+@keyframes fadeOut { to {opacity:0; visibility:hidden;} }
+@keyframes pulseText {0%,100%{text-shadow:0 0 15px #ccefff;}50%{text-shadow:0 0 35px #ffe6f0;}}
+
+h1 { text-align:center;margin:20px 0;font-size:28px;text-shadow:2px 2px 10px #ccefff; }
+
+/* كارت العروض */
+.banner-card {
+  width: 90%;
+  max-width: 800px;
+  margin: 20px auto;
+  border-radius: 15px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 5px 25px rgba(101,67,33,0.5);
+  color: #000;
+  background: rgba(255,255,255,0.15); /* شفافية */
+  border: 1px solid #fff;
+  padding:5px;
+}
+.banner-card img {
+  width: calc(100% - 10px);
+  height: 200px;
+  object-fit: cover;
+  display:block;
+  margin:0 auto;
+  border-radius:10px;
+}
+.banner-info {
+  padding:10px;
+  text-align:center;
+  font-weight:bold;
+  color:#000;
+  background: rgba(255,255,255,0.25);
+  border-radius:10px;
+}
+
+/* كروت المنتجات */
+.products-container {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:20px;
+  padding:20px;
+}
+.product-card {
+  position: relative;
+  border-radius:15px;
+  overflow:hidden;
+  cursor:pointer;
+  color:#000;
+  box-shadow:0 5px 25px rgba(101,67,33,0.5);
+  transition: transform 0.4s, box-shadow 0.4s;
+  background: rgba(255,255,255,0.15); /* شفافية */
+  border:1px solid #fff;
+  padding:5px;
+}
+.product-card img {
+  width: calc(100% - 10px); /* مسافة من الجوانب */
+  max-height: 220px;
+  object-fit: contain; /* تظهر الصورة كاملة داخل الكارت */
+  display:block;
+  margin:0 auto;
+  border-radius:10px;
+}
+.product-card .info {
+  padding:5px;
+  text-align:center;
+  font-size:13px;
+  background: rgba(255,255,255,0.25);
+  border-top-left-radius:12px;
+  border-top-right-radius:12px;
+  color:#000;
+  font-weight:bold;
+}
+.product-card .info h3 { margin:2px 0; font-size:14px; }
+.product-card .info p { margin:2px 0; font-size:12px; font-weight:bold; }
+.product-card:hover { transform: scale(1.05); box-shadow:0 15px 40px rgba(101,67,33,0.8); }
+
+/* زر الرجوع لأعلى */
+#backToTop { position:fixed; bottom:20px; right:20px; background:#654321; color:#fff; border:none; padding:10px 15px; border-radius:50%; font-size:18px; cursor:pointer; display:none; box-shadow:0 0 10px #d4d087; }
+
+footer { text-align:center; padding:15px; font-size:12px; color:#000; }
+
+@keyframes fadeSlide { from{opacity:0; transform:scale(1.05);} to{opacity:1; transform:scale(1);} }
+</style>
+</head>
+<body>
+
+<div id="welcome"><h2>اهلا بك في منيو منتجات سمسم</h2></div>
+
+<h1>Menu Smsm ✨</h1>
+
+<div class="banner-card" id="bannerCard">
+  <div class="banner-info" id="bannerInfo">جارى التحميل...</div>
+</div>
+
+<div class="products-container" id="productsContainer"></div>
+
+<button id="backToTop">↑</button>
+<footer>made by mohsen elbhery</footer>
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-20.mp3"></audio>
+
+<script>
+const bannerCard = document.getElementById('bannerCard');
+const bannerInfo = document.getElementById('bannerInfo');
+const productsContainer = document.getElementById('productsContainer');
+const clickSound = document.getElementById('clickSound');
+
+let banners = JSON.parse(localStorage.getItem('smsmBanners')) || [];
+let products = JSON.parse(localStorage.getItem('smsmProducts')) || [];
+let currentBanner = 0;
+
+function showBanner(i){
+  if(banners.length===0){ bannerInfo.textContent="لا توجد عروض"; return; }
+  bannerCard.innerHTML = `<img src="${banners[i].image}" class="active"><div class="banner-info">${banners[i].name} - ${banners[i].price}</div>`;
+}
+if(banners.length>0){ showBanner(0); }
+setInterval(()=>{
+  if(banners.length>0){ currentBanner=(currentBanner+1)%banners.length; showBanner(currentBanner); }
+},4000);
+
+function loadProducts(){
+  productsContainer.innerHTML='';
+  products.forEach(p=>{
+    const card=document.createElement('div');
+    card.className='product-card';
+    card.innerHTML = `
+      <img src="${p.image}" alt="${p.name}">
+      <div class="info">
+        <h3>${p.name}</h3>
+        <p>${p.price}</p>
+      </div>`;
+    card.addEventListener('click', ()=>{ clickSound.volume=0.2; clickSound.play(); });
+    productsContainer.appendChild(card);
+  });
+}
+loadProducts();
+
+window.addEventListener('storage', e=>{
+  if(e.key==='smsmProducts'){ products = JSON.parse(localStorage.getItem('smsmProducts')) || []; loadProducts(); }
+  if(e.key==='smsmBanners'){ banners = JSON.parse(localStorage.getItem('smsmBanners')) || []; showBanner(0); }
+});
+
+const backToTop = document.getElementById('backToTop');
+window.addEventListener('scroll',()=>{ backToTop.style.display = window.scrollY>200 ? 'block':'none'; });
+backToTop.addEventListener('click', ()=>{ window.scrollTo({top:0,behavior:'smooth'}); });
+</script>
+
+</body>
+</html>

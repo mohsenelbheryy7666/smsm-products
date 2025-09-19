@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Smsm</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+body {
+  font-family:'Cairo',sans-serif;
+  margin:0;padding:0;
+  background: linear-gradient(45deg,
+    #f5f0e1, #654321, #a3b17a, #ffffff, #ffe6f0, #c0c0c0,
+    #ccefff, #fff700, #8b5e3c, #568203, #3b3b3b);
+  background-size:1800% 1800%;
+  animation: gradientBG 30s ease infinite;
+  color:#000;
+}
+@keyframes gradientBG {0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+
+.container { max-width:800px; margin:20px auto; padding:20px; background: rgba(255,255,255,0.15); border-radius:15px; box-shadow:0 5px 25px rgba(101,67,33,0.5); }
+
+h1 { text-align:center;margin-bottom:20px; }
+
+label { display:block; margin:10px 0 5px; font-weight:bold; }
+input[type="text"], input[type="file"], input[type="number"] { width:100%; padding:8px; border-radius:8px; border:1px solid #ccc; }
+button { margin-top:10px; padding:10px 15px; border:none; border-radius:8px; background:#654321; color:#fff; cursor:pointer; }
+
+h2 { margin-top:30px; text-align:center; }
+
+.item-card { display:flex; align-items:center; justify-content:space-between; margin:10px 0; padding:5px 10px; background: rgba(255,255,255,0.25); border-radius:10px; }
+.item-card img { width:50px; height:50px; object-fit:cover; border-radius:8px; }
+.item-card span { font-weight:bold; color:#000; margin-left:10px; }
+.item-card button { padding:5px 10px; border:none; border-radius:5px; background:#d9534f; color:#fff; cursor:pointer; }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Admin Smsm</h1>
+
+<h2>إضافة منتج</h2>
+<label>اسم المنتج</label>
+<input type="text" id="productName">
+
+<label>السعر</label>
+<input type="text" id="productPrice">
+
+<label>صورة المنتج</label>
+<input type="file" id="productImage" accept="image/*">
+
+<button id="addProductBtn">إضافة المنتج</button>
+
+<h2>إضافة عرض</h2>
+<label>اسم العرض</label>
+<input type="text" id="bannerName">
+
+<label>السعر</label>
+<input type="text" id="bannerPrice">
+
+<label>صورة العرض</label>
+<input type="file" id="bannerImage" accept="image/*">
+
+<button id="addBannerBtn">إضافة العرض</button>
+
+<h2>المنتجات الحالية</h2>
+<div id="productList"></div>
+
+<h2>العروض الحالية</h2>
+<div id="bannerList"></div>
+
+</div>
+
+<script>
+function readImage(file, callback){
+  const reader = new FileReader();
+  reader.onload = e => callback(e.target.result);
+  reader.readAsDataURL(file);
+}
+
+// ===== المنتجات =====
+function loadProducts(){
+  const products = JSON.parse(localStorage.getItem('smsmProducts')) || [];
+  const productList = document.getElementById('productList');
+  productList.innerHTML='';
+  products.forEach((p,index)=>{
+    const div = document.createElement('div');
+    div.className='item-card';
+    div.innerHTML = `<img src="${p.image}"><span>${p.name} - ${p.price}</span>
+                     <button onclick="deleteProduct(${index})">حذف</button>`;
+    productList.appendChild(div);
+  });
+}
+function deleteProduct(i){
+  let products = JSON.parse(localStorage.getItem('smsmProducts')) || [];
+  products.splice(i,1);
+  localStorage.setItem('smsmProducts', JSON.stringify(products));
+  loadProducts();
+}
+document.getElementById('addProductBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('productName').value.trim();
+  const price = document.getElementById('productPrice').value.trim();
+  const file = document.getElementById('productImage').files[0];
+  if(!name || !price || !file){ alert('اكمل البيانات'); return; }
+  readImage(file, data=>{
+    const products = JSON.parse(localStorage.getItem('smsmProducts')) || [];
+    products.push({name:name, price:price, image:data});
+    localStorage.setItem('smsmProducts', JSON.stringify(products));
+    loadProducts();
+  });
+});
+
+// ===== العروض =====
+function loadBanners(){
+  const banners = JSON.parse(localStorage.getItem('smsmBanners')) || [];
+  const bannerList = document.getElementById('bannerList');
+  bannerList.innerHTML='';
+  banners.forEach((b,index)=>{
+    const div = document.createElement('div');
+    div.className='item-card';
+    div.innerHTML = `<img src="${b.image}"><span>${b.name} - ${b.price}</span>
+                     <button onclick="deleteBanner(${index})">حذف</button>`;
+    bannerList.appendChild(div);
+  });
+}
+function deleteBanner(i){
+  let banners = JSON.parse(localStorage.getItem('smsmBanners')) || [];
+  banners.splice(i,1);
+  localStorage.setItem('smsmBanners', JSON.stringify(banners));
+  loadBanners();
+}
+document.getElementById('addBannerBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('bannerName').value.trim();
+  const price = document.getElementById('bannerPrice').value.trim();
+  const file = document.getElementById('bannerImage').files[0];
+  if(!name || !price || !file){ alert('اكمل البيانات'); return; }
+  readImage(file, data=>{
+    const banners = JSON.parse(localStorage.getItem('smsmBanners')) || [];
+    banners.push({name:name, price:price, image:data});
+    localStorage.setItem('smsmBanners', JSON.stringify(banners));
+    loadBanners();
+  });
+});
+
+loadProducts();
+loadBanners();
+</script>
+
+</body>
+</html>
